@@ -99,11 +99,13 @@ class EnforcementController(
 
     /**
      * Never blocked, whatever the policy says: the system UI, the launcher (we kick blocked
-     * apps *to* it, so blocking it would loop), the settings app (a parent must be able to
-     * turn this off), and this app itself.
+     * apps *to* it, so blocking it would loop), the screensaver (the same loop, closed by
+     * the television's idle timer instead of by us), the settings app (a parent must be
+     * able to turn this off), and this app itself.
      */
     private val baseExempt: Set<String> =
-        Policy.SYSTEM_EXEMPT_HINTS + context.packageName + listOfNotNull(catalog.launcherPackage())
+        Policy.SYSTEM_EXEMPT_HINTS + context.packageName +
+            listOfNotNull(catalog.launcherPackage()) + catalog.screensaverPackages()
 
     @Volatile private var stored = StoredState()
 

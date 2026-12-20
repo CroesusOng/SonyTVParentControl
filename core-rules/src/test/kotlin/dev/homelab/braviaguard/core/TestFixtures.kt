@@ -27,6 +27,7 @@ const val YOUTUBE = "com.google.android.youtube.tv"
 const val KHAN = "org.khanacademy.android"
 const val GUARD = "dev.homelab.braviaguard"
 const val LAUNCHER = "com.google.android.tvlauncher"
+const val SCREENSAVER = "com.google.android.apps.tv.dreamx"
 
 fun curfew(
     id: String = "bedtime",

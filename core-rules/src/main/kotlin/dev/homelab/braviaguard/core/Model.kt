@@ -142,8 +142,10 @@ data class Policy(
 
         /**
          * System surfaces that must stay reachable or the TV becomes unusable — including
-         * the launcher, because kicking a blocked app back to HOME has to land somewhere.
-         * The app adds its own package and the resolved launcher to this set at runtime.
+         * the launcher, because kicking a blocked app back to HOME has to land somewhere,
+         * and the screensaver, for the reason spelled out on [screensaverPackagesFrom].
+         * The app adds its own package, the resolved launcher and the configured
+         * screensaver to this set at runtime.
          */
         val SYSTEM_EXEMPT_HINTS: Set<String> = setOf(
             "com.android.systemui",
@@ -155,10 +157,36 @@ data class Policy(
             "com.google.android.permissioncontroller",
             "com.google.android.tvlauncher",
             "com.google.android.apps.tv.launcherx",
+            "com.google.android.apps.tv.dreamx",
             "com.sony.dtv.sonysystemsettings",
             "com.sony.dtv.sonysetupwizard",
             "com.sony.dtv.bravialifehackservice",
         )
+
+        /**
+         * Package names out of `Settings.Secure.screensaver_components`, which holds
+         * flattened `package/class` component names separated by commas.
+         *
+         * The screensaver has to be exempt, and the hardcoded name above is not enough on
+         * its own. A blocked screensaver is a loop rather than a one-off annoyance:
+         * blocking kicks to HOME, HOME dismisses the dream, the television's idle timer
+         * starts it again a minute and a half later, and it is blocked again — for as
+         * long as nobody is watching. The test television was doing exactly that, 93
+         * seconds apart, all night with the panel dark, and every pass wrote a block event
+         * through to the Pi and charged the time to a budget.
+         *
+         * Nothing about a screensaver is a decision a child makes, so blocking it protects
+         * nobody; it only buries the real blocks in the parent's history.
+         *
+         * Lenient on purpose. A package name that is never in the foreground costs nothing
+         * in the exempt set, so a line this cannot parse is better kept than dropped.
+         */
+        fun screensaverPackagesFrom(setting: String?): Set<String> =
+            setting.orEmpty()
+                .split(',')
+                .map { it.substringBefore('/').trim() }
+                .filter { it.isNotEmpty() }
+                .toSet()
     }
 }
 
