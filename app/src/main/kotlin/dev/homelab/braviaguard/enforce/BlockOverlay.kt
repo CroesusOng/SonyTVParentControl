@@ -188,7 +188,11 @@ class BlockOverlay(private val service: AccessibilityService) {
     private companion object {
         const val AUTO_DISMISS_MS = 90_000L
         const val SUCCESS_LINGER_MS = 2_000L
-        const val SCRIM_COLOR = 0xF20B0F13.toInt()
+        // Fully opaque on purpose. At 0xF2 the 5% that bled through was plainly
+        // legible: this scrim is near-black, so on a bright panel the leak and the
+        // scrim itself sit at the same order of brightness and the blocked app stays
+        // watchable. Any alpha below 0xFF defeats the point of the block screen.
+        const val SCRIM_COLOR = 0xFF0B0F13.toInt()
         const val ACCENT_COLOR = 0xFF4FC3F7.toInt()
         const val BODY_COLOR = 0xFFE0E6EB.toInt()
         const val MUTED_COLOR = 0xFF8FA3B0.toInt()
